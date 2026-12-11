@@ -1,0 +1,20 @@
+{
+  "name": "l2-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Express API for the Level 2 store",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

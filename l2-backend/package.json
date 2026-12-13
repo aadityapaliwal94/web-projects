@@ -6,7 +6,8 @@
   "description": "Express API for the Level 2 store",
   "scripts": {
     "dev": "nodemon src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "seed": "node src/seed/seed.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

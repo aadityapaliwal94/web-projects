@@ -4,6 +4,9 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import carouselRoutes from "./routes/carouselRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import sponsorRoutes from "./routes/sponsorRoutes.js";
+import purchaseRoutes from "./routes/purchaseRoutes.js";
+import buyerRoutes from "./routes/buyerRoutes.js";
+import invoiceRoutes from "./routes/invoiceRoutes.js";
 
 const app = express();
 
@@ -32,6 +35,9 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/carousel", carouselRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/sponsors", sponsorRoutes);
+app.use("/api/purchases", purchaseRoutes);
+app.use("/api/buyers", buyerRoutes);
+app.use("/api/invoices", invoiceRoutes);
 
 app.use(errorHandler);
 

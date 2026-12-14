@@ -1,9 +1,19 @@
-import { Link } from "react-router-dom"
+const sections = [
+    { id: "home", label: "Home" },
+    { id: "store", label: "Store" },
+    { id: "about", label: "About Us" },
+    { id: "contact", label: "Contact Us" },
+]
+
+const scrollToSection = (event, id) => {
+    event.preventDefault()
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
+}
 
 const Footer = () => {
     return (
         <>
-            <div className="px-4 md:px-8 lg:px-30 pb-6 md:pb-10 flex flex-col md:flex-row gap-8 md:gap-12 lg:gap-60">
+            <div id="contact" className="px-4 md:px-8 lg:px-30 pb-6 md:pb-10 flex flex-col md:flex-row gap-8 md:gap-12 lg:gap-60">
                 <div className="mb-4 md:mb-10">
                     <img width={120} className="w-24 md:w-32 lg:w-[120px]" src="https://lirp.cdn-website.com/76b3fe57/dms3rep/multi/opt/ccube_red-1920w.png" alt="Logo" />
                     <span className="block mt-3 md:mt-5 text-theme-primary text-sm md:text-base">Aaditya Paliwal</span>
@@ -13,10 +23,17 @@ const Footer = () => {
                 <div>
                     <span className="font-bold text-lg md:text-xl text-theme-primary">Quick Links</span>
                     <ul className="pl-1 mt-3 md:mt-5">
-                        <Link className="cursor-pointer" to="/"><li className="pb-3 md:pb-5 text-link text-sm md:text-base">Home</li></Link>
-                        <Link className="cursor-pointer" to="/"><li className="pb-3 md:pb-5 text-link text-sm md:text-base">Store</li></Link>
-                        <Link className="cursor-pointer" to="/"><li className="pb-3 md:pb-5 text-link text-sm md:text-base">About Us</li></Link>
-                        <Link className="cursor-pointer" to="/"><li className="pb-3 md:pb-5 text-link text-sm md:text-base">Contact Us</li></Link>                                
+                        {sections.map((section) => (
+                            <li key={section.id} className="pb-3 md:pb-5">
+                                <a
+                                    href={`#${section.id}`}
+                                    className="text-link text-sm md:text-base"
+                                    onClick={(event) => scrollToSection(event, section.id)}
+                                >
+                                    {section.label}
+                                </a>
+                            </li>
+                        ))}
                     </ul>
                 </div>
                 <div>

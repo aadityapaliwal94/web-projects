@@ -20,7 +20,7 @@ const HomePage = () => {
     } = usePurchase()
 
     return (
-        <div className="h-auto bg-theme-background min-h-screen">
+        <div id="home" className="h-auto bg-theme-background min-h-screen">
             <Navbar/>
             <div>
                 <CarouselSection onBuy={handleBuyButtonTap} />

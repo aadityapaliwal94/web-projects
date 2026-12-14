@@ -25,13 +25,13 @@ export default function SponsorsSection({ onBuy }) {
     }, [])
 
     return (
-        <>
+        <section id="about">
             <SectionTitle title="Help is here." subTitle="Whenever and however you need it." />
             <div className="px-4 md:px-8 lg:px-30 pb-8 md:pb-12 lg:pb-18 flex gap-4 md:gap-5 overflow-x-scroll flex-nowrap no-scrollbar">
                 {sponsors.map((item, index) => (
                     <SponsersCard key={item.title} product={item} index={index} onBuySponser={onBuy} />
                 ))}
             </div>
-        </>
+        </section>
     )
 }

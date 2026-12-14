@@ -1,11 +1,10 @@
-
-import { useLocalStorageArray } from "../hooks/useLocalStorageArray"
-import { useMemo, useState, useEffect } from "react"
+import { useState, useEffect } from "react"
 import { ToastContainer } from "react-toastify"
 import PaginationView from "../components/PaginationView"
 import MostBoughtCard from "../components/MostBoughtCard"
 import InvoiceList from "../components/InvoiceList"
 import { PAGE_SIZE } from "../utils/constants"
+import { fetchInvoices, fetchTopProducts } from "../services/purchaseService"
 
 const BillingDashboardPage = () => {
     const col_data = [
@@ -15,41 +14,53 @@ const BillingDashboardPage = () => {
         { key: "date", label: "Date" },
         { key: "status", label: "Status" },
     ]
-    
-    const { getItems, items } = useLocalStorageArray("invoices", [])
+
     const [pageNumber, setPageNumber] = useState(0)
+    const [invoiceList, setInvoiceList] = useState([])
+    const [topProducts, setTopProducts] = useState([])
     const [isPrevButtonEnabled, setIsPrevButtonEnabled] = useState(false)
     const [isNextButtonEnabled, setIsNextButtonEnabled] = useState(true)
-    
-    const invoiceList = useMemo(() => {
-        const list = getItems(pageNumber, PAGE_SIZE, true)        
-        
-        return list
-    }, [pageNumber, getItems])
 
     useEffect(() => {
-        if (invoiceList.length < PAGE_SIZE) {
-            setIsNextButtonEnabled(false)
-        } else {
-            setIsNextButtonEnabled(true)
+        let cancelled = false
+
+        fetchInvoices(pageNumber, PAGE_SIZE)
+            .then((response) => {
+                if (cancelled) return
+                const list = response.data || []
+                setInvoiceList(list)
+                setIsNextButtonEnabled(list.length >= PAGE_SIZE)
+            })
+            .catch((error) => {
+                console.error("Error loading invoices:", error)
+                if (!cancelled) {
+                    setInvoiceList([])
+                    setIsNextButtonEnabled(false)
+                }
+            })
+
+        return () => {
+            cancelled = true
         }
-    }, [invoiceList])
+    }, [pageNumber])
 
-    const topProducts = useMemo(() => {
-        if (!items || items.length === 0) return []
+    useEffect(() => {
+        let cancelled = false
 
-        const productCountMap = items.reduce((acc, invoice) => {
-            const productName = invoice.product
-            if (!productName) return acc
-            acc[productName] = (acc[productName] || 0) + 1
-            return acc
-        }, {})
+        fetchTopProducts()
+            .then((response) => {
+                if (!cancelled) {
+                    setTopProducts(response.data || [])
+                }
+            })
+            .catch((error) => {
+                console.error("Error loading top products:", error)
+            })
 
-        return Object.entries(productCountMap)
-            .map(([product, count]) => ({ product, count }))
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 3)
-    }, [items])
+        return () => {
+            cancelled = true
+        }
+    }, [])
 
     const _onPrevButtonTap = () => {
         if (pageNumber > 0) {
@@ -60,9 +71,9 @@ const BillingDashboardPage = () => {
         }
     }
 
-    const _onNextButtonTap = () => {    
+    const _onNextButtonTap = () => {
         setIsPrevButtonEnabled(true)
-        setPageNumber(prev => prev + 1)        
+        setPageNumber(prev => prev + 1)
     }
 
     return (
@@ -71,17 +82,17 @@ const BillingDashboardPage = () => {
             {topProducts.length > 0 && (
                 <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
                     {topProducts.map((item, index) => (
-                        <MostBoughtCard item={item} index={index} />
+                        <MostBoughtCard key={item.product} item={item} index={index} />
                     ))}
                 </div>
             )}
-            <div className="flex-1 overflow-auto mt-10">                                
-                <InvoiceList list={invoiceList} col_data={col_data} />                
+            <div className="flex-1 overflow-auto mt-10">
+                <InvoiceList list={invoiceList} col_data={col_data} />
             </div>
             {(invoiceList.length != 0 || pageNumber != 0) &&
                 <PaginationView pageNumber={pageNumber} _onPrevButtonTap={_onPrevButtonTap} _onNextButtonTap={_onNextButtonTap} isPrevButtonEnabled={isPrevButtonEnabled} isNextButtonEnabled={isNextButtonEnabled} />
-            }            
-            <ToastContainer />            
+            }
+            <ToastContainer />
         </div>
     )
 }

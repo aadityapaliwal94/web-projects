@@ -14,22 +14,31 @@ export default function BuyProductPopup({item, show, onCloseTap, onFormSubmit}) 
         <Popup isOpen={show} onClose={onCloseTap} >
             <>
             <h1 className="text-lg md:text-xl text-center mb-4 md:mb-5 text-theme-primary px-2">Buy {item.title ? item.title : ""}</h1>
-                <form onSubmit={(e) => {
+                <form onSubmit={async (e) => {
                 e.preventDefault()
-                if (name.length <= 0) {
+                const nameMissing = name.length <= 0
+                const emailMissing = email.length <= 0
+                const emailInvalid = !emailMissing && !validateEmail(email)
+                if (nameMissing) {
                     setNameError("Please Enter Name")
                 }
-                if (email.length <= 0) {
+                if (emailMissing) {
                     setEmailError("Please Enter Email")
-                } else if (!validateEmail(email)) {
+                } else if (emailInvalid) {
                    setEmailError("Please Enter Correct Email")
-                } else {
-                    onFormSubmit(name, email, item.title)
+                }
+                if (nameMissing || emailMissing || emailInvalid) {
+                    return
+                }
+                try {
+                    await onFormSubmit(name, email, item.title)
                     setName("")
                     setEmail("")
                     setNameError("")
                     setEmailError("")
-                }                
+                } catch {
+                    // PurchaseContext shows the error toast.
+                }
                 }}>              
                     <div className="flex flex-col gap-1 justify-center items-center w-full">
                         <input type="text" value={name} onChange={(e) => {

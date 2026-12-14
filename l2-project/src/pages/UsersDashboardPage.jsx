@@ -1,9 +1,9 @@
-import { useLocalStorageArray } from "../hooks/useLocalStorageArray"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { ToastContainer } from "react-toastify"
 import TableView from "../components/TableView"
 import PaginationView from "../components/PaginationView"
 import { PAGE_SIZE } from "../utils/constants"
+import { fetchBuyers } from "../services/purchaseService"
 
 const UsersDashboardPage = () => {
     const col_data = [
@@ -11,24 +11,34 @@ const UsersDashboardPage = () => {
         { key: "email", label: "Email" },
         { key: "items", label: "Items Purchased" }
     ]
-    
-    const { getItems } = useLocalStorageArray("buyers", [])
+
     const [pageNumber, setPageNumber] = useState(0)
+    const [usersList, setUsersList] = useState([])
     const [isPrevButtonEnabled, setIsPrevButtonEnabled] = useState(false)
     const [isNextButtonEnabled, setIsNextButtonEnabled] = useState(true)
-    
-    const usersList = useMemo(() => {
-        const list = getItems(pageNumber, PAGE_SIZE)        
-        return list
-    }, [pageNumber, getItems])
 
     useEffect(() => {
-        if (usersList.length < PAGE_SIZE) {
-            setIsNextButtonEnabled(false)
-        } else {
-            setIsNextButtonEnabled(true)
+        let cancelled = false
+
+        fetchBuyers(pageNumber, PAGE_SIZE)
+            .then((response) => {
+                if (cancelled) return
+                const list = response.data || []
+                setUsersList(list)
+                setIsNextButtonEnabled(list.length >= PAGE_SIZE)
+            })
+            .catch((error) => {
+                console.error("Error loading buyers:", error)
+                if (!cancelled) {
+                    setUsersList([])
+                    setIsNextButtonEnabled(false)
+                }
+            })
+
+        return () => {
+            cancelled = true
         }
-    }, [usersList])
+    }, [pageNumber])
 
     const _onPrevButtonTap = () => {
         if (pageNumber > 0) {
@@ -39,24 +49,24 @@ const UsersDashboardPage = () => {
         }
     }
 
-    const _onNextButtonTap = () => {    
+    const _onNextButtonTap = () => {
         setIsPrevButtonEnabled(true)
-        setPageNumber(prev => prev + 1)        
-    }    
+        setPageNumber(prev => prev + 1)
+    }
 
     return (
         <div className="h-screen px-10 flex flex-col">
             <h1 className="text-4xl font-bold pt-5 text-theme-primary">
                 Manage
             </h1>
-            <div className="flex-1 overflow-auto">                
+            <div className="flex-1 overflow-auto">
                 <TableView colData={col_data} listData={usersList} />
             </div>
             {(usersList.length != 0 || pageNumber != 0) &&
                 <PaginationView pageNumber={pageNumber} _onPrevButtonTap={_onPrevButtonTap} _onNextButtonTap={_onNextButtonTap} isPrevButtonEnabled={isPrevButtonEnabled} isNextButtonEnabled={isNextButtonEnabled} />
             }
-            
-            <ToastContainer />            
+
+            <ToastContainer />
         </div>
     )
 }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback } from "react";
-import { useLocalStorageArray } from "../hooks/useLocalStorageArray";
+import { toast } from "react-toastify";
+import { createPurchase } from "../services/purchaseService";
 
 const PurchaseContext = createContext(null);
 
@@ -16,9 +17,6 @@ export const PurchaseProvider = ({ children }) => {
     const [showBuyPopup, setShowBuyPopup] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
 
-    const { addItem: addBuyer } = useLocalStorageArray("buyers", []);
-    const { addItem: addInvoice } = useLocalStorageArray("invoices", []);
-
     const handleBuyButtonTap = useCallback((item) => {
         setBuyingItem(item);
         setShowBuyPopup(true);
@@ -29,37 +27,22 @@ export const PurchaseProvider = ({ children }) => {
         setBuyingItem({});
     }, []);
 
-    const handlePurchaseSubmit = useCallback((name, email, itemName) => {
-        // Add buyer to localStorage
-        addBuyer({ name: name, email: email, items: itemName });
-
-        // Get current invoice count from localStorage to calculate ID
-        let currentInvoiceCount = 0;
+    const handlePurchaseSubmit = useCallback(async (name, email, itemName) => {
         try {
-            const invoices = window.localStorage.getItem("invoices");
-            if (invoices) {
-                const parsed = JSON.parse(invoices);
-                currentInvoiceCount = Array.isArray(parsed) ? parsed.length : 0;
-            }
+            await createPurchase({ name, email, product: itemName });
         } catch (error) {
-            console.error("Error reading invoices from localStorage:", error);
+            toast.error(error.message || "Could not save the purchase", {
+                position: "top-right",
+                autoClose: 2000,
+                hideProgressBar: true,
+            });
+            throw error;
         }
 
-        // Add invoice to localStorage
-        const id = currentInvoiceCount + 1;
-        addInvoice({
-            id: id,
-            product: itemName,
-            email: email,
-            date: Date(),
-            status: "purchased"
-        });
-
-        // Close buy popup and show success popup
         setShowBuyPopup(false);
         setBuyingItem({});
         setShowSuccess(true);
-    }, [addBuyer, addInvoice]);
+    }, []);
 
     const closeSuccessPopup = useCallback(() => {
         setShowSuccess(false);

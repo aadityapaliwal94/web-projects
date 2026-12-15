@@ -1,10 +1,13 @@
-import { NavLink, Outlet } from "react-router-dom"
+import { NavLink, Outlet, useNavigate } from "react-router-dom"
 import { useState } from "react"
-import { Menu, X } from "lucide-react"
+import { Menu, X, LogOut } from "lucide-react"
 import appleIcon from "../assets/apple_icon.png"
+import { useAuth } from "../contexts/AuthContext"
 
 const DashboardPage = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+    const { logout } = useAuth()
+    const navigate = useNavigate()
 
     const toggleSidebar = () => {
         setIsSidebarOpen(!isSidebarOpen)
@@ -12,6 +15,11 @@ const DashboardPage = () => {
 
     const closeSidebar = () => {
         setIsSidebarOpen(false)
+    }
+
+    const handleLogout = () => {
+        logout()
+        navigate("/login", { replace: true })
     }
 
     return (
@@ -67,6 +75,13 @@ const DashboardPage = () => {
                     >
                         Billing
                     </NavLink>
+                    <button
+                        onClick={handleLogout}
+                        className="flex items-center gap-2 text-2xl pl-6 py-3 text-left hover:bg-theme-background-secondary transition-colors text-theme-primary"
+                    >
+                        <LogOut className="w-5 h-5" />
+                        Logout
+                    </button>
                 </div>
             </div>                        
             
